@@ -9,7 +9,7 @@ LISTEN で配信されているポッドキャストでの発言を整理し、�
 ## セットアップ（`config/podcast.md` がないとき）
 ユーザーの最初のメッセージが挨拶だけでも、最初の返答で案内を始める（キット自体の開発や質問が用件なら、そちらを優先する）。
 
-1. 対象の番組の LISTEN の URL を聞く（エピソードの URL でもよい）。URL が分からなければ、LISTEN で番組のページを開いてコピーしてもらうか、リモート MCP（「LISTEN MCP Server 連携」）で番組を探す方法を案内する
+1. 対象の番組の LISTEN の URL を聞く（エピソードの URL でもよい）。URL が分からなければ、LISTEN で番組のページを開いてコピーしてもらう。リモート MCP の番組一覧には URL が含まれないので、URL を調べる手段としては案内しない
 2. `python3 scripts/setup.py <URL>` で試し実行し、番組名とホスト名の候補を見せて、合っているか確かめる。ホスト名は配信者の表記と呼び名が違うことがあるので、必ず本人に確認する
 3. `python3 scripts/setup.py <URL> --host <ホスト名> --apply` で作成する
 4. 最初に整理したい1話を聞く
@@ -78,7 +78,7 @@ LISTEN で配信されているポッドキャストでの発言を整理し、�
 - LISTEN のリモート版 `https://listen.style/mcp` は、API トークンも Node.js もなしで Claude Code につなげる。使いたい人にだけ案内し、つないでいなくても他の機能が動くようにする
 - 追加は `claude mcp add --transport http --scope local listen https://listen.style/mcp`。そのあと Claude Code を起動し直し、ユーザー本人が `/mcp` からブラウザで許可する。許可画面では、書き込みを許可しない既定のままを勧める
 - サーバー名は `listen` にする（`.claude/settings.json` で更新系のツールをこの名前で禁止しているため）。別の名前や claude.ai のコネクタでつながっているときも、更新系のツール（`update_` `moderate_` `unblock_` などで始まるもの）は直接呼ばない
-- 使いどころは、番組を探す（`get_my_podcasts`・`get_following_podcasts`・`search_podcasts`）、エピソードの情報を見る、など。セットアップで番組が決まっても URL が結果になければ、推測で作らずユーザーに聞く
+- 使いどころは、番組を探す（`get_my_podcasts`・`get_following_podcasts`・`search_podcasts`）、エピソードの情報を見る、など。番組の一覧で返るのは番組名・ID・説明などで、番組の URL の項目はない（2026-12 に確認）。URL は推測で作らず、説明文の中の URL も番組の URL とみなさず、ユーザーに聞く。一覧の `id` は `config/podcast.md` の `podcast_id` に使える。`get_following_podcasts` は20件で切れている可能性があるので、一覧にないことを「フォローしていない」と言い切らない
 - ここでの許可はスクリプトからは使えない。限定回の文字起こしの取得、`fix`、タイトルの変更には、これまでどおり `LISTEN_API_TOKEN` が要る
 - お便りやコメントなど、リスナーが書いた内容を `knowledge/` に書かない
 
