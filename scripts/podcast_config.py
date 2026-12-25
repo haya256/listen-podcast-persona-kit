@@ -25,8 +25,8 @@ USER_AGENT = "listen-podcast-persona-kit (+https://github.com/haya256/listen-pod
 
 SETUP_HINT = (
     f"セットアップがまだです。\n"
-    f"  cp {TEMPLATE_PATH.relative_to(PROJECT_ROOT)} {CONFIG_PATH.relative_to(PROJECT_ROOT)}\n"
-    f"を実行し、対象のポッドキャストに合わせて編集してください。詳しくは README.md を参照。"
+    f"  python3 scripts/setup.py https://listen.style/p/<番組slug>\n"
+    f"で始められます。詳しくは README.md を参照。"
 )
 
 

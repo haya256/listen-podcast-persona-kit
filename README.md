@@ -26,6 +26,8 @@ AI（Claude Code）と一緒に使うことを前提にしている。番組を1
 | | |
 |---|---|
 | `CLAUDE.md` | AIへの指示。回答の作り方、根拠の示し方、整理のルール |
+| `scripts/setup.py` | 番組の設定・エピソード一覧・整理データの git をまとめて用意 |
+| `.claude/settings.json` | 番組が未設定のときに案内を始めるフックと、LISTEN のリモート MCP の更新系ツールの禁止 |
 | `scripts/sync_episodes.py` | RSSからエピソード一覧（`episodes.csv`）を作成・最新化 |
 | `scripts/fetch_transcripts.py` | 指定した回の文字起こし（VTT）を取得（LISTEN MCP Server が使えればそれで、なければ公開の文字起こしから） |
 | `scripts/listen_mcp.py` | （応用編・任意）LISTEN の公式ツール「LISTEN MCP Server」で、限定回・有料回を含む文字起こしを取得。公開日時の補完と、番組の持ち主なら確認済みの誤認識の直しを LISTEN に反映することも |
@@ -49,8 +51,9 @@ AI（Claude Code）と一緒に使うことを前提にしている。番組を1
 このリポジトリの `CLAUDE.md` は、Claude Code が「このプロジェクトでの指示」として読み込む。他人が作ったリポジトリで Claude Code を起動するのは、その作者が書いた指示で AI を動かすことと同じなので、次の点に気をつける。
 
 - 起動する前に、`CLAUDE.md` と `scripts/` に目を通す（スクリプトも、実行すれば手元で何でもできる）
+- `.claude/settings.json` にも目を通す。Claude Code の起動時に `scripts/setup.py --hook` が自動で動く設定が入っている（番組が未設定かどうかを見て案内を出すだけで、通信もファイルの作成もしない）
 - 確認を省くモード（`--dangerously-skip-permissions` など）で起動しない。通常のモードなら、コマンドの実行やファイルの書き換えのたびに許可を求められるので、見覚えのない操作は断れる
-- 更新を取り込む（`git pull`）ときも、`CLAUDE.md` や `scripts/` の変更に目を通す
+- 更新を取り込む（`git pull`）ときも、`CLAUDE.md`・`scripts/`・`.claude/` の変更に目を通す（「更新を取り込む」を参照）
 
 ## セットアップ
 
@@ -75,45 +78,43 @@ mv listen-podcast-persona-kit podcast-<番組slug>
 claude
 ```
 
-「こんにちはー」などと話しかければ、あとは Claude Code が案内しながらセットアップを進めてくれる（対象の番組を聞かれるので、LISTEN の番組 URL を伝える）。番組の設定・エピソード一覧の作成・整理データの git の用意まで終わったら、「〇〇の回を整理して」「ホストなら〜になんて答える？」のように話しかける（詳しくは「使い方」）。
+「こんにちはー」などと話しかければ、Claude Code が対象の番組を聞いてくる。LISTEN の番組 URL を伝え、番組名とホスト名を確かめれば、設定・エピソード一覧・整理データの git の用意まで進めてくれる。終わったら、「〇〇の回を整理して」「ホストなら〜になんて答える？」のように話しかける（詳しくは「使い方」）。
+
+API トークンや Node.js は要らない。番組の URL が分からないときは、LISTEN で番組のページを開いてコピーするか、「応用編: リモート MCP（任意）」でつないで探してもらう。
 
 ### 自分で進める場合
 
-Claude Code に任せず手で進めるときは、次の手順でやる（Claude Code もこの手順に沿って進める）。
-
-#### 番組を設定する
+Claude Code に任せず手で進めるときも、コマンドは同じ。
 
 ```bash
-mkdir -p config && cp templates/podcast.md config/podcast.md
+python3 scripts/setup.py https://listen.style/p/<番組slug>                            # 試し実行（何も作らない）
+python3 scripts/setup.py https://listen.style/p/<番組slug> --host <ホスト名> --apply  # 作成する
+python3 scripts/setup.py --check                                                      # 状態を確かめる（通信しない）
 ```
 
-`config/podcast.md` の frontmatter を対象の番組に合わせて書き換える。
+次の3つができる。既にあるものは上書きせず、足りないものだけを作る。
 
-```yaml
----
-name: 番組名
-listen_url: https://listen.style/p/<番組slug>
-rss_url: https://rss.listen.style/p/<番組slug>/rss
-host: ホスト名
----
-```
+- `config/podcast.md` — 番組の設定。番組名は RSS から取る。扱うときの注意などは、あとから書き足せる
+- `data/private/episodes.csv` — エピソード一覧。新しい回が配信されたら `python3 scripts/sync_episodes.py --apply` で最新化する（タグなど手で書いた列は上書きされない）
+- `data/private` の git リポジトリ — 整理データは別の git で管理する（理由は「データの置き場所」を参照）
 
-#### エピソード一覧を作る
+## 更新を取り込む
+
+すでに使っているクローンに、このキットの新しい版を取り込む手順。Claude Code に「更新を取り込んで」と頼んでもよい。`config/` と `data/` は git 管理外なので、番組の設定と整理データは変わらない。
 
 ```bash
-python3 scripts/sync_episodes.py          # ドライラン
-python3 scripts/sync_episodes.py --apply  # 書き込む
+git status                                                  # キットのファイルを変更していないか
+git fetch
+git diff HEAD origin/main -- CLAUDE.md scripts .claude      # 変更に目を通す
+git pull --ff-only
+python3 scripts/setup.py --check                            # 状態を確かめる
 ```
 
-`data/private/episodes.csv` ができる。新しい回が配信されたら、同じコマンドで最新化できる（タグなど手で書いた列は上書きされない）。
+終わったら Claude Code を起動し直す。セットアップをやり直す必要はなく、API トークンを使った方法もそのまま使える。
 
-#### 整理データの git を用意する
-
-整理データは別の git リポジトリで管理する（理由は「データの置き場所」を参照）。
-
-```bash
-cd data/private && git init && cd ../..
-```
+- `CLAUDE.md` を書き換えていた場合は、番組固有のルールを `data/private/policy.md` に移してから取り込む
+- 自分で作った `.claude/settings.json` があると、`git pull` が止まる。中身を `.claude/settings.local.json` に移してから取り込む
+- それ以外の理由で `git pull` が止まったときは、強制せずに `git status` で状況を確かめる
 
 ## 使い方
 
@@ -166,12 +167,27 @@ python3 scripts/check_knowledge.py --fix
 
 フォロワー限定回と有料回（`episodes.csv` の「フォロワー限定」列が `TRUE`、または「有料」列に金額が入っている回）は、文字起こしが手に入れば整理してよい。ただし回答には使わない。
 
-- MCP Server を使わないときの `fetch_transcripts.py` は公開の文字起こししか取れないので、これらの回はスキップする。番組の持ち主なら、応用編の LISTEN MCP Server 連携で取れる
+- MCP Server を使わないときの `fetch_transcripts.py` は公開の文字起こししか取れないので、これらの回はスキップする。番組の持ち主なら、応用編の LISTEN MCP Server 連携（API トークンを使う）で取れる
 - まとめの frontmatter に `access: followers` または `access: paid` を入れる
 - 中身はその回のまとめファイルだけに書き、トピックには「回答には使わない」と添えたリンクだけを置く
 - 関係する発言があるときは、回答の補足で「限定公開（または有料）の回で話している」とだけ伝え、公開日・タイムスタンプ・まとめファイルのパスを示す。タイトル・URL・中身は書かない
 
-## 応用編: LISTEN MCP Server 連携（任意）
+## 応用編: リモート MCP（任意）
+
+LISTEN のリモート MCP（`https://listen.style/mcp`）を Claude Code につなぐと、自分の番組・フォロー中の番組を探したり、エピソードの情報を見たりするのを会話の中で頼める。API トークンも Node.js も要らず、ブラウザで許可するだけで使える。つながなくても他の機能はすべて動く。
+
+```bash
+claude mcp add --transport http --scope local listen https://listen.style/mcp
+```
+
+このクローンのディレクトリで実行し、Claude Code を起動し直して `/mcp` から `listen` を選び、ブラウザで許可する。
+
+- 許可画面では、書き込みを許可しない既定のままでよい
+- 名前は `listen` のままにする。`.claude/settings.json` で、文字起こしの書き換えやコメントの削除などの更新系ツールを、この名前で禁止しているため
+- ここでの許可は `scripts/` のスクリプトからは使えない。限定回・有料回の文字起こしの取得、誤認識の直しの反映、タイトルの変更には、次の節の API トークンが要る
+- やめるときは `claude mcp remove --scope local listen`
+
+## 応用編: LISTEN MCP Server 連携（API トークンを使う・任意）
 
 ここまでの機能は、LISTEN の API トークンがなくてもすべて使える。LISTEN の「API Tokens」設定ページでトークンを発行すると、LISTEN の公式ツール「[LISTEN MCP Server](https://listen.style/document/mcp_server)」を通して、次のことができる。
 

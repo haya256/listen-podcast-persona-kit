@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__listen__update_episode_transcript_segments",
+      "mcp__listen__moderate_podcast_comment",
+      "mcp__listen__update_podcast_letter",
+      "mcp__listen__unblock_podcast_letter_user",
+      "mcp__listen__moderate_podcast_review",
+      "mcp__listen__moderate_podcast_recommendation"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/setup.py\" --hook"
+          }
+        ]
+      }
+    ]
+  }
+}
