@@ -76,7 +76,7 @@ LISTEN で配信されているポッドキャストでの発言を整理し、�
 
 ### リモート MCP（任意。ブラウザで許可してつなぐ）
 - LISTEN のリモート版 `https://listen.style/mcp` は、API トークンも Node.js もなしで Claude Code につなげる。使いたい人にだけ案内し、つないでいなくても他の機能が動くようにする
-- 追加は `claude mcp add --transport http --scope local listen https://listen.style/mcp`。そのあと Claude Code を起動し直し、ユーザー本人が `/mcp` からブラウザで許可する。許可画面では、書き込みを許可しない既定のままを勧める
+- 追加は `claude mcp add --transport http --scope local listen https://listen.style/mcp`。そのあと Claude Code を起動し直し、ユーザー本人が `/mcp` からブラウザで許可する。許可画面では、書き込みを許可しない既定のままを勧める。追加はクローンごとに要るが、許可は同じパソコンの別のクローンで済んでいれば使い回される（2026-12 に確認）。`claude mcp list` で `listen` が Connected なら、許可の案内は要らない
 - サーバー名は `listen` にする（`.claude/settings.json` で更新系のツールをこの名前で禁止しているため）。別の名前や claude.ai のコネクタでつながっているときも、更新系のツール（`update_` `moderate_` `unblock_` などで始まるもの）は直接呼ばない
 - 使いどころは、番組を探す（`get_my_podcasts`・`get_following_podcasts`・`search_podcasts`）、エピソードの情報を見る、など。番組の一覧で返るのは番組名・ID・説明などで、番組の URL の項目はない（2026-12 に確認）。URL は推測で作らず、説明文の中の URL も番組の URL とみなさず、ユーザーに聞く。一覧の `id` は `config/podcast.md` の `podcast_id` に使える。`get_following_podcasts` は20件で切れている可能性があるので、一覧にないことを「フォローしていない」と言い切らない
 - ここでの許可はスクリプトからは使えない。限定回の文字起こしの取得、`fix`、タイトルの変更には、これまでどおり `LISTEN_API_TOKEN` が要る

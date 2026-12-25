@@ -183,6 +183,7 @@ claude mcp add --transport http --scope local listen https://listen.style/mcp
 このクローンのディレクトリで実行し、Claude Code を起動し直して `/mcp` から `listen` を選び、ブラウザで許可する。
 
 - 許可画面では、書き込みを許可しない既定のままでよい
+- 複数のクローンで使うときは、クローンごとに `claude mcp add` を実行する。ブラウザでの許可は、同じパソコンなら最初の1回だけでよい（`claude mcp list` で `listen` が Connected になっていれば使える）
 - 番組の一覧で分かるのは番組名や ID などで、番組の URL は含まれない。セットアップに使う URL は、LISTEN の番組ページからコピーする
 - フォロー中の番組は、一部（20件ほど）しか返らないことがある
 - 名前は `listen` のままにする。`.claude/settings.json` で、文字起こしの書き換えやコメントの削除などの更新系ツールを、この名前で禁止しているため
